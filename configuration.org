@@ -869,7 +869,7 @@ binds =C-c l= in its own map, where lsp-mode never runs.
                  (not (functionp 'json-rpc-connection))
                  (executable-find "emacs-lsp-booster"))
             (progn
-              (when-let ((resolved (executable-find (car orig-result))))
+              (when-let* ((resolved (executable-find (car orig-result))))
                 (setcar orig-result resolved))
               (message "Using emacs-lsp-booster for %s!" orig-result)
               (cons "emacs-lsp-booster" orig-result))

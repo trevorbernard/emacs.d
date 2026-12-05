@@ -102,7 +102,7 @@
               (indent-region (point-min) (point-max))))
         (error (push (format "%s: %s" mode (error-message-string err))
                      smoke--failures))))
-    (when-let ((unreached (seq-remove (lambda (entry) (memq (car entry) reached))
+    (when-let* ((unreached (seq-remove (lambda (entry) (memq (car entry) reached))
                                       tb/treesit-grammar-sources)))
       (push (format "no sample in lisp/smoke.el reaches these grammars: %s"
                     (mapconcat (lambda (entry) (symbol-name (car entry))) unreached " "))

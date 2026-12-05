@@ -41,7 +41,7 @@
     (unwind-protect
         (progn
           (treesit-install-language-grammar (car entry) tmp)
-          (when-let ((lib (car (directory-files tmp t "\\`libtree-sitter-"))))
+          (when-let* ((lib (car (directory-files tmp t "\\`libtree-sitter-"))))
             (rename-file lib (file-name-as-directory grammars--dir) t)
             t))
       (delete-directory tmp t))))
