@@ -473,12 +473,13 @@ the current project would get nothing.
 ** Corfu
 
 Corfu reads =completion-at-point-functions= directly. C-n/C-p and
-M-</M-> work in the popup out of the box. TTY frames don't get child
-frames until Emacs 31, so corfu-terminal (NonGNU ELPA) draws the popup
-with overlays. It stands down by itself on graphical displays.
-corfu-popupinfo is off for the same reason. It only shows beside a
-child-frame popup, so under corfu-terminal it never appears. Bring it
-back with Emacs 31.
+M-</M-> work in the popup out of the box. TTY frames get child frames
+in Emacs 31, and corfu warns if corfu-terminal is loaded there. On
+Emacs 30 (what =nix develop= provides) corfu-terminal (NonGNU ELPA)
+still draws the popup with overlays. The guard is =static-if= because
+=:ensure= installs at compile time whatever =:if= says.
+corfu-popupinfo is off. It only shows beside a child-frame popup, so
+under corfu-terminal it never appears.
 
 Corfu runs in text and conf buffers too, not just prog-mode. That's
 where the cape fallbacks below matter most. Emacs 30 adds an ispell
@@ -519,14 +520,15 @@ first completion.
           (setq-local completion-styles '(tb/orderless-in-buffer basic))
         (kill-local-variable 'completion-styles))))
 
-  (use-package corfu-terminal
-    :ensure t
-    :after corfu
-    ;; :after alone never loads a deferred package; :demand makes the
-    ;; corfu after-load actually require it.
-    :demand t
-    :config
-    (corfu-terminal-mode 1))
+  (static-if (not (featurep 'tty-child-frames))
+      (use-package corfu-terminal
+        :ensure t
+        :after corfu
+        ;; :after alone never loads a deferred package; :demand makes the
+        ;; corfu after-load actually require it.
+        :demand t
+        :config
+        (corfu-terminal-mode 1)))
 
   (use-package cape
     :ensure t

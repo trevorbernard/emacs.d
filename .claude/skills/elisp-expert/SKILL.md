@@ -147,8 +147,8 @@ Quick reference for the packages and patterns already in the config:
 
 - **Minibuffer completion**: vertico + orderless + marginalia + consult
   (ivy, counsel and swiper were removed)
-- **In-buffer completion**: corfu + corfu-terminal + cape (company was
-  removed). Anything new must speak `completion-at-point-functions`.
+- **In-buffer completion**: corfu + cape (company was removed), plus
+  corfu-terminal on Emacs 30 only. Anything new must speak `completion-at-point-functions`.
 - **LSP**: lsp-mode + lsp-ui + lsp-booster (not eglot)
 - **Project management**: projectile (pinned to melpa-stable)
 - **Git**: magit
