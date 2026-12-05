@@ -60,7 +60,7 @@
     (go-mod-ts-mode     . "module example.com/x\n\ngo 1.22\n")
     (html-ts-mode       . "<p class=\"a\">hi</p>\n")
     (java-ts-mode       . "class A { int f() { return 1; } }\n")
-    (js-ts-mode         . "const f = (a) => <b>{a}</b>;\n")
+    (js-ts-mode         . "/** @param {string} a */\nconst f = (a) => <b>{a}</b>;\n")
     (json-ts-mode       . "{\"a\": [1, true, null]}\n")
     (just-ts-mode       . "build target='all':\n    echo {{target}}\n")
     (lua-ts-mode        . "local function f(a) return a .. 'x' end\n")
@@ -94,9 +94,11 @@
             (let ((treesit-font-lock-level 4)
                   (inhibit-message t))
               (funcall mode)
-              (dolist (parser (treesit-parser-list))
-                (push (treesit-parser-language parser) reached))
               (font-lock-ensure)
+              ;; Embedded parsers (jsdoc) are tagged and only exist once
+              ;; their ranges have been computed.
+              (dolist (parser (treesit-parser-list nil nil t))
+                (push (treesit-parser-language parser) reached))
               (indent-region (point-min) (point-max))))
         (error (push (format "%s: %s" mode (error-message-string err))
                      smoke--failures))))
