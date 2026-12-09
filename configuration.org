@@ -176,8 +176,7 @@ GitHub via =:vc=.
 #+begin_src emacs-lisp
   (use-package timu-spacegrey-theme
     :vc (:url "https://github.com/trevorbernard/timu-spacegrey-theme" :rev :newest)
-    :demand t
-    :config
+    :init
     (load-theme 'timu-spacegrey t))
 #+end_src
 
