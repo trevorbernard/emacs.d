@@ -15,6 +15,12 @@ endif
 COMPILE_SCRIPT = lisp/build.el
 NATIVE_SCRIPT = lisp/native.el
 GRAMMARS_SCRIPT = lisp/grammars.el
+RECOMPILE_SCRIPT = lisp/recompile.el
+# Names the Emacs major that package bytecode under elpa/ was built by (see
+# $(RECOMPILE_SCRIPT)). The major is in the file name, so a different Emacs
+# finds no stamp and the rule below runs.
+EMACS_MAJOR := $(shell $(EMACS) -Q --batch --eval '(princ emacs-major-version)' 2>/dev/null)
+BYTECODE_STAMP = elpa/.bytecode-emacs-$(EMACS_MAJOR)
 # init.elc is not produced by any rule (see lisp/build.el: init.el stays source);
 # it is listed so `clean' sweeps one left by an older build.
 GENERATED_FILES = init.elc early-init.el configuration.el configuration.elc package-quickstart.el package-quickstart.elc
@@ -58,8 +64,17 @@ configuration.el early-init.el &: $(CONFIGURATION_ORG)
 	@# leave them older than configuration.org and make this rule fire forever.
 	@touch configuration.el early-init.el
 
-# early-init.el is a prerequisite because $(COMPILE_SCRIPT) loads it.
-configuration.elc: configuration.el early-init.el $(COMPILE_SCRIPT)
+# Order-only on early-init.el, which the script loads: a config edit must not
+# re-run it. The script does nothing when the bytecode already matches.
+$(BYTECODE_STAMP): $(RECOMPILE_SCRIPT) | early-init.el
+	@mkdir -p elpa
+	@$(EMACS) $(EMACS_FLAGS) -l '$(RECOMPILE_SCRIPT)'
+	@rm -f elpa/.bytecode-emacs-*
+	@touch $@
+
+# early-init.el is a prerequisite because $(COMPILE_SCRIPT) loads it. The stamp
+# is one because the config's own static-if branches are per-Emacs too.
+configuration.elc: configuration.el early-init.el $(COMPILE_SCRIPT) $(BYTECODE_STAMP)
 	@echo "Byte-compiling Emacs configuration..."
 	@# A configuration.eln from before the no-native-compile cookie would be
 	@# loaded in place of the new .elc (see the Preamble in configuration.org).

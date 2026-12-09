@@ -47,7 +47,7 @@ building Emacs (libgccjit check) as of 2026-10.
 3. `configuration.el` - Generated from `configuration.org`, contains all packages and settings
 
 **Key directories:**
-- `lisp/` - Build scripts (`build.el` compiles, `native.el` native-compiles `elpa/`, `grammars.el` installs grammars, `smoke.el` is the smoke test)
+- `lisp/` - Build scripts (`build.el` compiles, `recompile.el` rebuilds `elpa/` bytecode after an Emacs major change, `native.el` native-compiles `elpa/`, `grammars.el` installs grammars, `smoke.el` is the smoke test)
 - `.githooks/` - Tracked git hooks, enabled by `make hooks`
 - `.claude/skills/elisp-expert/` - Elisp conventions for this config
 - `elpa/` - Installed packages (auto-generated)
@@ -65,5 +65,6 @@ building Emacs (libgccjit check) as of 2026-10.
 - Adding a package: `make` installs any missing `:ensure` package during byte-compilation (and refreshes `package-quickstart.el`). `lisp/build.el` retries once against a fresh archive index and fails the build if the install still fails, so a green `make` means the package is installed
 - Native compilation: `make` native-compiles any package file with no `.eln` whenever it rebuilds the config (`lisp/native.el`, about a minute from an empty cache, 0.15s when there is nothing to do). Run `make native` by hand after an Emacs upgrade or a package upgrade made from inside Emacs. Files that define no functions are left as bytecode on purpose
 - Tree-sitter grammars: every entry in `tb/treesit-grammar-sources` is pinned to a tag (Emacs 30 clones with `git clone -b`, so not a commit hash). `lisp/grammars.el` records what each grammar was built from in `tree-sitter/pins.eld` and rebuilds on a pin change. After adding or bumping one, run `make grammars` then `make smoke`, which fontifies a sample per mode at font-lock level 4; a new grammar needs a sample in `lisp/smoke.el`
+- Emacs major upgrade: run `make` before starting Emacs. Package bytecode is per-major (`compat-call` and `static-if` pick a branch at compile time), and package.el only compiles on install. `elpa/.bytecode-emacs-N` stamps the major; when it doesn't match, `lisp/recompile.el` recompiles every package, drops that Emacs's `eln-cache` directory, and the config and `.eln` files are rebuilt (about two minutes). Symptom of skipping it: `void-function compat--...`
 - Removing a package: delete its `elpa/` directory, then run `make quickstart`. `package-quickstart.el` is not regenerated on removal, and its stale autoloads keep loading the removed package at startup. Check other packages' `*-pkg.el` before deleting a shared dependency
 - Run `make`, not bare `make tangle`, after org changes. `init.el` sets `load-prefer-newer`, so a tangled-but-uncompiled `configuration.el` shadows the stale `.elc` and Emacs loads the slower interpreted config
