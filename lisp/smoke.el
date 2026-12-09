@@ -53,7 +53,9 @@
 (require 'treesit)
 
 (defvar smoke--treesit-samples
-  '((bash-ts-mode       . "f() { echo \"$1\"; }\n")
+  ;; The shebang keeps bash-ts-mode from handing the buffer to sh-mode
+  ;; when $SHELL is not bash.
+  '((bash-ts-mode       . "#!/bin/bash\nf() { echo \"$1\"; }\n")
     (c-ts-mode          . "int main(void) { return 0; }\n")
     (c++-ts-mode        . "class A { public: int f() const { return 1; } };\n")
     (cmake-ts-mode      . "project(x)\nif(WIN32)\n  set(A \"${B}\")\nendif()\n")
