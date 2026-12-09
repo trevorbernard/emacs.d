@@ -35,6 +35,9 @@
     (funcall mode)
     (unless (bound-and-true-p corfu-mode)
       (push (format "corfu-mode in %s" mode) smoke--failures))
+    (unless (eq (bound-and-true-p corfu-popupinfo-mode)
+                (featurep 'tty-child-frames))
+      (push (format "corfu-popupinfo-mode in %s" mode) smoke--failures))
     (unless (eq (car completion-styles) 'tb/orderless-in-buffer)
       (push (format "tb/orderless-in-buffer in %s" mode) smoke--failures))))
 

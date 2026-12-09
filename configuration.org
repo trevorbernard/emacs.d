@@ -478,8 +478,11 @@ in Emacs 31, and corfu warns if corfu-terminal is loaded there. On
 Emacs 30 (what =nix develop= provides) corfu-terminal (NonGNU ELPA)
 still draws the popup with overlays. The guard is =static-if= because
 =:ensure= installs at compile time whatever =:if= says.
-corfu-popupinfo is off. It only shows beside a child-frame popup, so
-under corfu-terminal it never appears.
+
+corfu-popupinfo shows a candidate's documentation beside the popup
+after two seconds. It needs a child-frame popup, so it's on the
+Emacs 31 side of the same guard. Under corfu-terminal it never
+appears.
 
 Corfu runs in text and conf buffers too, not just prog-mode. That's
 where the cape fallbacks below matter most. Emacs 30 adds an ispell
@@ -520,15 +523,16 @@ first completion.
           (setq-local completion-styles '(tb/orderless-in-buffer basic))
         (kill-local-variable 'completion-styles))))
 
-  (static-if (not (featurep 'tty-child-frames))
-      (use-package corfu-terminal
-        :ensure t
-        :after corfu
-        ;; :after alone never loads a deferred package; :demand makes the
-        ;; corfu after-load actually require it.
-        :demand t
-        :config
-        (corfu-terminal-mode 1)))
+  (static-if (featurep 'tty-child-frames)
+      (add-hook 'corfu-mode-hook #'corfu-popupinfo-mode)
+    (use-package corfu-terminal
+      :ensure t
+      :after corfu
+      ;; :after alone never loads a deferred package; :demand makes the
+      ;; corfu after-load actually require it.
+      :demand t
+      :config
+      (corfu-terminal-mode 1)))
 
   (use-package cape
     :ensure t
