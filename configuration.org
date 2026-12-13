@@ -1044,6 +1044,7 @@ checks for it.
     :custom
     (rustic-compile-command "cargo b --release")
     (rustic-default-clippy-arguments "--all-targets --all-features -- -D warnings")
+    (rustic-cargo-test-runner 'nextest)
     (rust-format-on-save t)
     (rustic-ansi-faces ["black" "#bf616a" "#a3be8c" "#ecbe7b" "#2257a0" "#b48ead" "#4db5bd" "white"])
     :config
