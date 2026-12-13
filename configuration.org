@@ -1022,6 +1022,21 @@ runs Rust source blocks. The variable's docstring says it might be
 removed. If that happens org comes back silently, so the smoke test
 checks for it.
 
+Tests run under [[https://nexte.st][cargo-nextest]], which has to be on =PATH= (project
+devshell). =rustic-cargo-test-runner= covers rustic's own commands
+(=C-c C-c C-t=, =C-c C-c C-c=). The rust-analyzer Run lens and
+=lsp-rust-analyzer-run= don't go through rustic: lsp-mode builds the
+command from the =cargo test= arguments the server sends. The advice
+rewrites those when the runner is nextest. It drops =--nocapture= and
+=--show-output=, since nextest prints a failing test's output itself
+and rejects the second. Doctest runnables stay on =cargo test=, which
+is the only thing that can run them.
+
+=--show-progress=counter= is not cosmetic. Compilation buffers are a
+pty with =TERM=dumb=, where nextest picks its progress bar, the bar
+draws nothing, and every status line goes with it: the tests run and
+the buffer shows only cargo's =Finished= line.
+
 #+begin_src emacs-lisp
   (use-package rust-mode
     :ensure t
@@ -1045,6 +1060,7 @@ checks for it.
     (rustic-compile-command "cargo b --release")
     (rustic-default-clippy-arguments "--all-targets --all-features -- -D warnings")
     (rustic-cargo-test-runner 'nextest)
+    (rustic-cargo-nextest-exec-command '("nextest" "run" "--show-progress=counter"))
     (rust-format-on-save t)
     (rustic-ansi-faces ["black" "#bf616a" "#a3be8c" "#ecbe7b" "#2257a0" "#b48ead" "#4db5bd" "white"])
     :config
@@ -1061,7 +1077,29 @@ checks for it.
                    rustic-spellcheck))
       (require lib))
     (with-eval-after-load 'flycheck
-      (require 'rustic-flycheck)))
+      (require 'rustic-flycheck))
+
+    (defun tb/lsp-rust-runnable-nextest (args)
+      "Run the test runnable in ARGS with nextest, not `cargo test'."
+      (let* ((runnable (car args))
+             (run-args (lsp-get runnable :args))
+             (cargo-args (append (lsp-get run-args :cargoArgs) nil)))
+        (if (not (and (eq rustic-cargo-test-runner 'nextest)
+                      (equal (car cargo-args) "test")
+                      (not (member "--doc" cargo-args))))
+            args
+          (let ((runnable (lsp-copy runnable))
+                (run-args (lsp-copy run-args)))
+            (lsp-put run-args :cargoArgs
+                     (vconcat rustic-cargo-nextest-exec-command (cdr cargo-args)))
+            (lsp-put run-args :executableArgs
+                     (vconcat (seq-difference (lsp-get run-args :executableArgs)
+                                              '("--nocapture" "--show-output"))))
+            (lsp-put runnable :args run-args)
+            (list runnable)))))
+
+    (advice-add 'lsp-rust-analyzer--common-runner
+                :filter-args #'tb/lsp-rust-runnable-nextest))
 #+end_src
 
 ** Org

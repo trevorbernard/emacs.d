@@ -152,6 +152,24 @@
                    (json-serialize (lsp--client-capabilities)
                                    :null-object nil :false-object :json-false))))
 
+;; The Run lens builds its own cargo command, bypassing rustic's test
+;; runner. The config's advice has to turn it into nextest, minus the
+;; libtest flags nextest rejects, and leave doctests on cargo test.
+;; Without --show-progress nextest prints nothing in a compilation buffer.
+(defun smoke--runnable-args (&rest cargo-args)
+  (let ((args (lsp-get (car (tb/lsp-rust-runnable-nextest
+                             (list (list :label "t" :kind "cargo"
+                                         :args (list :cargoArgs (vconcat cargo-args)
+                                                     :executableArgs ["t" "--show-output"])))))
+                       :args)))
+    (append (lsp-get args :cargoArgs) '("--") (lsp-get args :executableArgs) nil)))
+(smoke-check (advice-member-p #'tb/lsp-rust-runnable-nextest
+                              'lsp-rust-analyzer--common-runner))
+(smoke-check (equal (smoke--runnable-args "test" "--bin" "x")
+                    '("nextest" "run" "--show-progress=counter" "--bin" "x" "--" "t")))
+(smoke-check (equal (smoke--runnable-args "test" "--doc")
+                    '("test" "--doc" "--" "t" "--show-output")))
+
 ;; tsgo must outrank ts-ls, or it only starts when ts-ls is missing.
 (require 'lsp-javascript)
 (smoke-check (> (lsp--client-priority (gethash 'tsgo lsp-clients))
