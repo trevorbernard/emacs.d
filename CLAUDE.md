@@ -47,7 +47,7 @@ building Emacs (libgccjit check) as of 2026-10.
 3. `configuration.el` - Generated from `configuration.org`, contains all packages and settings
 
 **Key directories:**
-- `lisp/` - Build scripts (`build.el` compiles, `recompile.el` rebuilds `elpa/` bytecode after an Emacs major change, `native.el` native-compiles `elpa/`, `grammars.el` installs grammars, `smoke.el` is the smoke test)
+- `lisp/` - Build scripts (`build.el` compiles, `recompile.el` rebuilds `elpa/` bytecode after an Emacs major change, `native.el` native-compiles `elpa/`, `grammars.el` installs grammars, `smoke.el` is the smoke test) and `rex.el`, the Rex terminal client behind `M-x rex-attach`
 - `.githooks/` - Tracked git hooks, enabled by `make hooks`
 - `.claude/skills/elisp-expert/` - Elisp conventions for this config
 - `elpa/` - Installed packages (auto-generated)

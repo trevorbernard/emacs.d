@@ -291,6 +291,17 @@ It ships as a prebuilt native module that downloads on the first
     :ensure t)
 #+end_src
 
+** Rex
+
+=M-x rex-attach= shows a terminal that lives on the Rex server in a
+ghostel buffer. Rex keeps owning the program, so killing the buffer
+only detaches. =lisp/rex.el= is autoloaded by its path, which keeps
+=lisp/= off =load-path=, where every =require= would probe it.
+
+#+begin_src emacs-lisp
+  (autoload 'rex-attach (expand-file-name "lisp/rex" user-emacs-directory) nil t)
+#+end_src
+
 * Editing
 
 ** Behaviour

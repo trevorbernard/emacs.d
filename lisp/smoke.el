@@ -22,11 +22,13 @@
 (smoke-check (eq (car completion-styles) 'orderless))
 (smoke-check (null completion-category-defaults))
 
+(smoke-check (autoloadp (symbol-function 'rex-attach)))
+
 ;; These load at startup only when the config was expanded without
 ;; `use-package-always-defer' (a JIT-built configuration.eln did that) or
 ;; early-init.el went back to requiring package.el.
 (dolist (feature '(package cape rust-mode js css-mode just-ts-mode
-                   ghostel claude-code-ide lsp-java dap-mode))
+                   ghostel claude-code-ide lsp-java dap-mode rex))
   (when (featurep feature)
     (push (format "%s loaded at startup" feature) smoke--failures)))
 
